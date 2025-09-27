@@ -1,4 +1,4 @@
-# HackMatch Platform Deployment Guide
+# Unified Hackathon Platform Deployment Guide
 
 ## Table of Contents
 1. [Overview](#overview)
@@ -14,7 +14,7 @@
 
 ## Overview
 
-The HackMatch platform is designed as a cloud-native, microservices-based application that can be deployed across various environments. This guide provides comprehensive instructions for deploying the platform from local development to production-ready cloud infrastructure.
+The Unified Hackathon Platform platform is designed as a cloud-native, microservices-based application that can be deployed across various environments. This guide provides comprehensive instructions for deploying the platform from local development to production-ready cloud infrastructure.
 
 ### Architecture Overview
 - **Frontend**: React application with TypeScript
@@ -74,8 +74,8 @@ nano backend/.env
 
 ```env
 # Database Configuration
-DATABASE_URL=postgresql://username:password@localhost:5432/hackmatch_dev
-MONGODB_URI=mongodb://localhost:27017/hackmatch_dev
+DATABASE_URL=postgresql://username:password@localhost:5432/Unified Hackathon Platform_dev
+MONGODB_URI=mongodb://localhost:27017/Unified Hackathon Platform_dev
 
 # JWT Configuration
 JWT_SECRET=your-super-secret-jwt-key-change-in-production
@@ -194,8 +194,8 @@ nano frontend/.env.production
 **Production Backend Environment**
 ```env
 # Database Configuration (use managed services)
-DATABASE_URL=postgresql://user:pass@your-postgres-host:5432/hackmatch_prod
-MONGODB_URI=mongodb+srv://user:pass@your-mongodb-cluster/hackmatch_prod
+DATABASE_URL=postgresql://user:pass@your-postgres-host:5432/Unified Hackathon Platform_prod
+MONGODB_URI=mongodb+srv://user:pass@your-mongodb-cluster/Unified Hackathon Platform_prod
 
 # JWT Configuration (use strong secrets)
 JWT_SECRET=your-production-jwt-secret-256-bits-minimum
@@ -372,8 +372,8 @@ services:
   postgres:
     image: postgres:15-alpine
     environment:
-      POSTGRES_DB: hackmatch_prod
-      POSTGRES_USER: hackmatch
+      POSTGRES_DB: Unified Hackathon Platform_prod
+      POSTGRES_USER: Unified Hackathon Platform
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -384,9 +384,9 @@ services:
   mongodb:
     image: mongo:6-alpine
     environment:
-      MONGO_INITDB_ROOT_USERNAME: hackmatch
+      MONGO_INITDB_ROOT_USERNAME: Unified Hackathon Platform
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
-      MONGO_INITDB_DATABASE: hackmatch_prod
+      MONGO_INITDB_DATABASE: Unified Hackathon Platform_prod
     volumes:
       - mongodb_data:/data/db
     ports:
@@ -409,8 +409,8 @@ services:
       dockerfile: Dockerfile
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=postgresql://hackmatch:${POSTGRES_PASSWORD}@postgres:5432/hackmatch_prod
-      - MONGODB_URI=mongodb://hackmatch:${MONGO_PASSWORD}@mongodb:27017/hackmatch_prod
+      - DATABASE_URL=postgresql://Unified Hackathon Platform:${POSTGRES_PASSWORD}@postgres:5432/Unified Hackathon Platform_prod
+      - MONGODB_URI=mongodb://Unified Hackathon Platform:${MONGO_PASSWORD}@mongodb:27017/Unified Hackathon Platform_prod
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379
       - JWT_SECRET=${JWT_SECRET}
       - PORT=3001
@@ -430,8 +430,8 @@ services:
       dockerfile: Dockerfile
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=postgresql://hackmatch:${POSTGRES_PASSWORD}@postgres:5432/hackmatch_prod
-      - MONGODB_URI=mongodb://hackmatch:${MONGO_PASSWORD}@mongodb:27017/hackmatch_prod
+      - DATABASE_URL=postgresql://Unified Hackathon Platform:${POSTGRES_PASSWORD}@postgres:5432/Unified Hackathon Platform_prod
+      - MONGODB_URI=mongodb://Unified Hackathon Platform:${MONGO_PASSWORD}@mongodb:27017/Unified Hackathon Platform_prod
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379
       - PORT=3002
     ports:
@@ -501,9 +501,9 @@ docker-compose up -d --scale auth-service=3 --scale user-service=3
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: hackmatch
+  name: Unified Hackathon Platform
   labels:
-    name: hackmatch
+    name: Unified Hackathon Platform
 ```
 
 ### 2. ConfigMap and Secrets
@@ -512,8 +512,8 @@ metadata:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: hackmatch-config
-  namespace: hackmatch
+  name: Unified Hackathon Platform-config
+  namespace: Unified Hackathon Platform
 data:
   NODE_ENV: "production"
   DATABASE_HOST: "postgres-service"
@@ -525,8 +525,8 @@ data:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: hackmatch-secrets
-  namespace: hackmatch
+  name: Unified Hackathon Platform-secrets
+  namespace: Unified Hackathon Platform
 type: Opaque
 stringData:
   DATABASE_PASSWORD: "your-postgres-password"
@@ -543,7 +543,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: postgres
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   replicas: 1
   selector:
@@ -559,13 +559,13 @@ spec:
         image: postgres:15-alpine
         env:
         - name: POSTGRES_DB
-          value: "hackmatch_prod"
+          value: "Unified Hackathon Platform_prod"
         - name: POSTGRES_USER
-          value: "hackmatch"
+          value: "Unified Hackathon Platform"
         - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: hackmatch-secrets
+              name: Unified Hackathon Platform-secrets
               key: DATABASE_PASSWORD
         ports:
         - containerPort: 5432
@@ -589,7 +589,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: postgres-service
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   selector:
     app: postgres
@@ -603,7 +603,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: postgres-pvc
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   accessModes:
   - ReadWriteOnce
@@ -619,7 +619,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: auth-service
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   replicas: 3
   selector:
@@ -632,29 +632,29 @@ spec:
     spec:
       containers:
       - name: auth-service
-        image: your-registry/hackmatch-backend:latest
+        image: your-registry/Unified Hackathon Platform-backend:latest
         env:
         - name: NODE_ENV
           valueFrom:
             configMapKeyRef:
-              name: hackmatch-config
+              name: Unified Hackathon Platform-config
               key: NODE_ENV
         - name: DATABASE_URL
-          value: "postgresql://hackmatch:$(DATABASE_PASSWORD)@$(DATABASE_HOST):5432/hackmatch_prod"
+          value: "postgresql://Unified Hackathon Platform:$(DATABASE_PASSWORD)@$(DATABASE_HOST):5432/Unified Hackathon Platform_prod"
         - name: DATABASE_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: hackmatch-secrets
+              name: Unified Hackathon Platform-secrets
               key: DATABASE_PASSWORD
         - name: DATABASE_HOST
           valueFrom:
             configMapKeyRef:
-              name: hackmatch-config
+              name: Unified Hackathon Platform-config
               key: DATABASE_HOST
         - name: JWT_SECRET
           valueFrom:
             secretKeyRef:
-              name: hackmatch-secrets
+              name: Unified Hackathon Platform-secrets
               key: JWT_SECRET
         - name: PORT
           value: "3001"
@@ -685,7 +685,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: auth-service
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   selector:
     app: auth-service
@@ -702,7 +702,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   replicas: 2
   selector:
@@ -715,7 +715,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: your-registry/hackmatch-frontend:latest
+        image: your-registry/Unified Hackathon Platform-frontend:latest
         ports:
         - containerPort: 80
         resources:
@@ -731,7 +731,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: frontend-service
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   selector:
     app: frontend
@@ -747,8 +747,8 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: hackmatch-ingress
-  namespace: hackmatch
+  name: Unified Hackathon Platform-ingress
+  namespace: Unified Hackathon Platform
   annotations:
     kubernetes.io/ingress.class: "nginx"
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
@@ -759,7 +759,7 @@ spec:
   - hosts:
     - your-domain.com
     - api.your-domain.com
-    secretName: hackmatch-tls
+    secretName: Unified Hackathon Platform-tls
   rules:
   - host: your-domain.com
     http:
@@ -796,19 +796,19 @@ spec:
 kubectl apply -f k8s/
 
 # Check deployment status
-kubectl get pods -n hackmatch
+kubectl get pods -n Unified Hackathon Platform
 
 # Check services
-kubectl get services -n hackmatch
+kubectl get services -n Unified Hackathon Platform
 
 # Check ingress
-kubectl get ingress -n hackmatch
+kubectl get ingress -n Unified Hackathon Platform
 
 # View logs
-kubectl logs -f deployment/auth-service -n hackmatch
+kubectl logs -f deployment/auth-service -n Unified Hackathon Platform
 
 # Scale deployment
-kubectl scale deployment auth-service --replicas=5 -n hackmatch
+kubectl scale deployment auth-service --replicas=5 -n Unified Hackathon Platform
 ```
 
 ## Google Cloud Platform Setup
@@ -823,10 +823,10 @@ exec -l $SHELL
 gcloud init
 
 # Create new project
-gcloud projects create hackmatch-platform --name="HackMatch Platform"
+gcloud projects create Unified Hackathon Platform-platform --name="Unified Hackathon Platform Platform"
 
 # Set project
-gcloud config set project hackmatch-platform
+gcloud config set project Unified Hackathon Platform-platform
 
 # Enable required APIs
 gcloud services enable container.googleapis.com
@@ -839,7 +839,7 @@ gcloud services enable logging.googleapis.com
 ### 2. GKE Cluster Setup
 ```bash
 # Create GKE cluster
-gcloud container clusters create hackmatch-cluster \
+gcloud container clusters create Unified Hackathon Platform-cluster \
   --zone=us-central1-a \
   --num-nodes=3 \
   --machine-type=e2-standard-4 \
@@ -851,7 +851,7 @@ gcloud container clusters create hackmatch-cluster \
   --enable-autoupgrade
 
 # Get cluster credentials
-gcloud container clusters get-credentials hackmatch-cluster --zone=us-central1-a
+gcloud container clusters get-credentials Unified Hackathon Platform-cluster --zone=us-central1-a
 
 # Install Nginx Ingress Controller
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.8.1/deploy/static/provider/cloud/deploy.yaml
@@ -863,7 +863,7 @@ kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/
 ### 3. Managed Database Setup
 ```bash
 # Create Cloud SQL PostgreSQL instance
-gcloud sql instances create hackmatch-postgres \
+gcloud sql instances create Unified Hackathon Platform-postgres \
   --database-version=POSTGRES_15 \
   --tier=db-g1-small \
   --region=us-central1 \
@@ -872,16 +872,16 @@ gcloud sql instances create hackmatch-postgres \
   --backup-start-time=03:00
 
 # Create database
-gcloud sql databases create hackmatch_prod --instance=hackmatch-postgres
+gcloud sql databases create Unified Hackathon Platform_prod --instance=Unified Hackathon Platform-postgres
 
 # Create user
-gcloud sql users create hackmatch --instance=hackmatch-postgres --password=your-secure-password
+gcloud sql users create Unified Hackathon Platform --instance=Unified Hackathon Platform-postgres --password=your-secure-password
 
 # Create MongoDB Atlas cluster (via web console)
 # Visit https://cloud.mongodb.com and create cluster
 
 # Create Redis instance
-gcloud redis instances create hackmatch-redis \
+gcloud redis instances create Unified Hackathon Platform-redis \
   --size=1 \
   --region=us-central1 \
   --redis-version=redis_6_x
@@ -893,23 +893,23 @@ gcloud redis instances create hackmatch-redis \
 gcloud auth configure-docker
 
 # Build and push images
-docker build -t gcr.io/hackmatch-platform/backend:latest ./backend
-docker build -t gcr.io/hackmatch-platform/frontend:latest ./frontend
+docker build -t gcr.io/Unified Hackathon Platform-platform/backend:latest ./backend
+docker build -t gcr.io/Unified Hackathon Platform-platform/frontend:latest ./frontend
 
-docker push gcr.io/hackmatch-platform/backend:latest
-docker push gcr.io/hackmatch-platform/frontend:latest
+docker push gcr.io/Unified Hackathon Platform-platform/backend:latest
+docker push gcr.io/Unified Hackathon Platform-platform/frontend:latest
 ```
 
 ### 5. Deploy to GKE
 ```bash
 # Update Kubernetes manifests with GCR images
-sed -i 's|your-registry|gcr.io/hackmatch-platform|g' k8s/*.yaml
+sed -i 's|your-registry|gcr.io/Unified Hackathon Platform-platform|g' k8s/*.yaml
 
 # Apply configurations
 kubectl apply -f k8s/
 
 # Get external IP
-kubectl get ingress -n hackmatch
+kubectl get ingress -n Unified Hackathon Platform
 
 # Configure DNS (point your domain to the external IP)
 ```
@@ -923,7 +923,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: prometheus-config
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 data:
   prometheus.yml: |
     global:
@@ -943,7 +943,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: prometheus
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   replicas: 1
   selector:
@@ -987,7 +987,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: grafana
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   replicas: 1
   selector:
@@ -1018,7 +1018,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: grafana-service
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   selector:
     app: grafana
@@ -1096,7 +1096,7 @@ const esTransport = new ElasticsearchTransport({
   clientOpts: {
     node: process.env.ELASTICSEARCH_URL || 'http://localhost:9200'
   },
-  index: 'hackmatch-logs'
+  index: 'Unified Hackathon Platform-logs'
 })
 
 export const logger = winston.createLogger({
@@ -1107,7 +1107,7 @@ export const logger = winston.createLogger({
     winston.format.json()
   ),
   defaultMeta: {
-    service: process.env.SERVICE_NAME || 'hackmatch-service',
+    service: process.env.SERVICE_NAME || 'Unified Hackathon Platform-service',
     version: process.env.SERVICE_VERSION || '1.0.0'
   },
   transports: [
@@ -1175,8 +1175,8 @@ EOF
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: hackmatch-network-policy
-  namespace: hackmatch
+  name: Unified Hackathon Platform-network-policy
+  namespace: Unified Hackathon Platform
 spec:
   podSelector: {}
   policyTypes:
@@ -1216,7 +1216,7 @@ spec:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: hackmatch
+  name: Unified Hackathon Platform
   labels:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/audit: restricted
@@ -1226,11 +1226,11 @@ metadata:
 ### 4. Secrets Management
 ```bash
 # Create secrets using kubectl
-kubectl create secret generic hackmatch-secrets \
+kubectl create secret generic Unified Hackathon Platform-secrets \
   --from-literal=database-password=your-secure-password \
   --from-literal=jwt-secret=your-jwt-secret \
   --from-literal=google-client-secret=your-google-secret \
-  -n hackmatch
+  -n Unified Hackathon Platform
 
 # Or use external secret management
 # Install External Secrets Operator
@@ -1243,15 +1243,15 @@ apiVersion: external-secrets.io/v1beta1
 kind: SecretStore
 metadata:
   name: gcpsm-secret-store
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   provider:
     gcpsm:
-      projectId: "hackmatch-platform"
+      projectId: "Unified Hackathon Platform-platform"
       auth:
         workloadIdentity:
           clusterLocation: us-central1-a
-          clusterName: hackmatch-cluster
+          clusterName: Unified Hackathon Platform-cluster
           serviceAccountRef:
             name: external-secrets-sa
 EOF
@@ -1264,75 +1264,75 @@ EOF
 #### 1. Database Connection Issues
 ```bash
 # Check database connectivity
-kubectl exec -it deployment/auth-service -n hackmatch -- bash
+kubectl exec -it deployment/auth-service -n Unified Hackathon Platform -- bash
 nc -zv postgres-service 5432
 
 # Check database logs
-kubectl logs deployment/postgres -n hackmatch
+kubectl logs deployment/postgres -n Unified Hackathon Platform
 
 # Test database connection
-kubectl run -it --rm debug --image=postgres:15-alpine --restart=Never -- psql -h postgres-service -U hackmatch -d hackmatch_prod
+kubectl run -it --rm debug --image=postgres:15-alpine --restart=Never -- psql -h postgres-service -U Unified Hackathon Platform -d Unified Hackathon Platform_prod
 ```
 
 #### 2. Service Discovery Issues
 ```bash
 # Check service endpoints
-kubectl get endpoints -n hackmatch
+kubectl get endpoints -n Unified Hackathon Platform
 
 # Check DNS resolution
-kubectl run -it --rm debug --image=busybox --restart=Never -- nslookup auth-service.hackmatch.svc.cluster.local
+kubectl run -it --rm debug --image=busybox --restart=Never -- nslookup auth-service.Unified Hackathon Platform.svc.cluster.local
 
 # Check service connectivity
-kubectl run -it --rm debug --image=curlimages/curl --restart=Never -- curl http://auth-service.hackmatch.svc.cluster.local:3001/health
+kubectl run -it --rm debug --image=curlimages/curl --restart=Never -- curl http://auth-service.Unified Hackathon Platform.svc.cluster.local:3001/health
 ```
 
 #### 3. Resource Issues
 ```bash
 # Check resource usage
-kubectl top pods -n hackmatch
+kubectl top pods -n Unified Hackathon Platform
 kubectl top nodes
 
 # Check resource limits
-kubectl describe pod <pod-name> -n hackmatch
+kubectl describe pod <pod-name> -n Unified Hackathon Platform
 
 # Check events
-kubectl get events -n hackmatch --sort-by='.lastTimestamp'
+kubectl get events -n Unified Hackathon Platform --sort-by='.lastTimestamp'
 ```
 
 #### 4. SSL/Certificate Issues
 ```bash
 # Check certificate status
-kubectl get certificates -n hackmatch
+kubectl get certificates -n Unified Hackathon Platform
 
 # Check cert-manager logs
 kubectl logs -n cert-manager deployment/cert-manager
 
 # Check ingress status
-kubectl describe ingress hackmatch-ingress -n hackmatch
+kubectl describe ingress Unified Hackathon Platform-ingress -n Unified Hackathon Platform
 ```
 
 ### Debugging Commands
 ```bash
 # Get pod logs
-kubectl logs -f deployment/auth-service -n hackmatch
+kubectl logs -f deployment/auth-service -n Unified Hackathon Platform
 
 # Execute commands in pod
-kubectl exec -it deployment/auth-service -n hackmatch -- bash
+kubectl exec -it deployment/auth-service -n Unified Hackathon Platform -- bash
 
 # Port forward for local debugging
-kubectl port-forward service/auth-service 3001:3001 -n hackmatch
+kubectl port-forward service/auth-service 3001:3001 -n Unified Hackathon Platform
 
 # Check pod status
-kubectl get pods -n hackmatch -o wide
+kubectl get pods -n Unified Hackathon Platform -o wide
 
 # Describe pod for detailed information
-kubectl describe pod <pod-name> -n hackmatch
+kubectl describe pod <pod-name> -n Unified Hackathon Platform
 
 # Check resource quotas
-kubectl describe resourcequota -n hackmatch
+kubectl describe resourcequota -n Unified Hackathon Platform
 
 # Monitor pod resource usage
-kubectl top pod <pod-name> -n hackmatch --containers
+kubectl top pod <pod-name> -n Unified Hackathon Platform --containers
 ```
 
 ### Performance Tuning
@@ -1343,7 +1343,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: auth-service-hpa
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
@@ -1372,7 +1372,7 @@ apiVersion: autoscaling.k8s.io/v1
 kind: VerticalPodAutoscaler
 metadata:
   name: auth-service-vpa
-  namespace: hackmatch
+  namespace: Unified Hackathon Platform
 spec:
   targetRef:
     apiVersion: apps/v1
@@ -1386,16 +1386,16 @@ EOF
 ### Backup and Recovery
 ```bash
 # Database backup
-kubectl create job --from=cronjob/postgres-backup postgres-backup-manual -n hackmatch
+kubectl create job --from=cronjob/postgres-backup postgres-backup-manual -n Unified Hackathon Platform
 
 # Application backup
-kubectl create backup hackmatch-backup --include-namespaces hackmatch
+kubectl create backup Unified Hackathon Platform-backup --include-namespaces Unified Hackathon Platform
 
 # Restore from backup
-kubectl create restore hackmatch-restore --from-backup hackmatch-backup
+kubectl create restore Unified Hackathon Platform-restore --from-backup Unified Hackathon Platform-backup
 ```
 
 ---
 
-*This deployment guide provides comprehensive instructions for deploying the HackMatch platform across various environments. For additional support or specific deployment scenarios, please refer to the platform documentation or contact the development team.*
+*This deployment guide provides comprehensive instructions for deploying the Unified Hackathon Platform platform across various environments. For additional support or specific deployment scenarios, please refer to the platform documentation or contact the development team.*
 
