@@ -1,4 +1,4 @@
-# HackMatch AI Agent System Documentation
+# UnifiedHackathonPlatform AI Agent System Documentation
 
 ## Table of Contents
 1. [Overview](#overview)
@@ -14,7 +14,7 @@
 
 ## Overview
 
-The HackMatch platform employs a sophisticated multi-agent AI system designed to automate and optimize various aspects of hackathon team formation and management. The system consists of specialized agents that work collaboratively to provide intelligent resume analysis, skill matching, team formation, and real-time coordination.
+The UnifiedHackathonPlatform platform employs a sophisticated multi-agent AI system designed to automate and optimize various aspects of hackathon team formation and management. The system consists of specialized agents that work collaboratively to provide intelligent resume analysis, skill matching, team formation, and real-time coordination.
 
 ### Key Features
 - **Autonomous Operation**: Agents operate independently with minimal human intervention
@@ -501,7 +501,7 @@ spec:
     spec:
       containers:
       - name: agent-service
-        image: hackmatch/agent-service:latest
+        image: UnifiedHackathonPlatform/agent-service:latest
         ports:
         - containerPort: 3000
         env:
@@ -906,5 +906,5 @@ class AlertSystem {
 
 ---
 
-*This documentation provides comprehensive guidance for understanding, developing, and maintaining the HackMatch AI Agent System. For additional support, please refer to the API documentation and contact the development team.*
+*This documentation provides comprehensive guidance for understanding, developing, and maintaining the UnifiedHackathonPlatform AI Agent System. For additional support, please refer to the API documentation and contact the development team.*
 
