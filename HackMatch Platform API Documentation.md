@@ -1,4 +1,4 @@
-# HackMatch Platform API Documentation
+# Unified Hackathon Platform Platform API Documentation
 
 ## Table of Contents
 1. [Overview](#overview)
@@ -14,7 +14,7 @@
 
 ## Overview
 
-The HackMatch Platform provides a comprehensive set of RESTful APIs for managing hackathon team formation, user profiles, resume analysis, and real-time tracking. The platform follows microservices architecture with dedicated services for different functionalities.
+The Unified Hackathon Platform Platform provides a comprehensive set of RESTful APIs for managing hackathon team formation, user profiles, resume analysis, and real-time tracking. The platform follows microservices architecture with dedicated services for different functionalities.
 
 ### Base URLs
 - **Authentication Service**: `http://localhost:3001/api/auth`
